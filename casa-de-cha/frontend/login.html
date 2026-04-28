@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — Casa de Chá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+  <script>(function(){var t=localStorage.getItem('cdc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}());</script>
+</head>
+<body>
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div class="auth-aside__brand">
+        Casa de Chá
+        <small>Oscar Niemeyer</small>
+      </div>
+      <p class="auth-aside__quote">"O essencial é a vida, o resto é fantasia."</p>
+      <div class="auth-aside__foot">Praça dos Três Poderes · Brasília</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <h1>Bem-vindo</h1>
+        <p class="lead">Selecione seu perfil e entre com suas credenciais.</p>
+
+        <div class="role-tabs" role="tablist">
+          <button class="role-tab active" data-role="usuario">Usuário</button>
+          <button class="role-tab" data-role="colaborador">Colaborador</button>
+          <button class="role-tab" data-role="admin">Administrador</button>
+        </div>
+
+        <div id="error" class="auth-error" style="display:none"></div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" required placeholder="seu@email.com" />
+          </div>
+          <div class="field">
+            <label for="password">Senha</label>
+            <input type="password" id="password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn-primary">
+            <span>Entrar</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+
+        <div class="hint">
+          <strong>Contas de demonstração</strong>
+          <div><b>Usuário:</b> <code>usuario@casadecha.com</code> / <code>user123</code></div>
+          <div><b>Colaborador:</b> <code>colab@casadecha.com</code> / <code>colab123</code></div>
+          <div><b>Admin:</b> <code>admin@casadecha.com</code> / <code>admin123</code></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const tabs = document.querySelectorAll('.role-tab');
+    const emailInput = document.getElementById('email');
+    const passInput = document.getElementById('password');
+    let currentRole = 'usuario';
+
+    const presets = {
+      usuario: ['usuario@casadecha.com', 'user123'],
+      colaborador: ['colab@casadecha.com', 'colab123'],
+      admin: ['admin@casadecha.com', 'admin123'],
+    };
+
+    function setRole(r) {
+      currentRole = r;
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.role === r));
+      emailInput.value = presets[r][0];
+      passInput.value = presets[r][1];
+    }
+    tabs.forEach(t => t.addEventListener('click', () => setRole(t.dataset.role)));
+    setRole('usuario');
+
+    // Auto-redirect if already logged in
+    const u = CDC.currentUser();
+    if (u) window.location.href = u.role + '.html';
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const err = document.getElementById('error');
+      err.style.display = 'none';
+      const session = CDC.login(emailInput.value.trim(), passInput.value, currentRole);
+      if (!session) {
+        err.textContent = 'Credenciais inválidas para este perfil.';
+        err.style.display = 'block';
+        return;
+      }
+      window.location.href = session.role + '.html';
+    });
+  </script>
+</body>
+</html>

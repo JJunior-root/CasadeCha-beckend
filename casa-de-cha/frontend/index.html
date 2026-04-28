@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Casa de Chá — Projetada por Oscar Niemeyer. Uma experiência gastronômica única na Praça dos Três Poderes, Brasília." />
+  <title>Casa de Chá — Oscar Niemeyer · Praça dos Três Poderes</title>
+
+  <!-- Theme: apply before render to prevent flash -->
+  <script>(function(){var t=localStorage.getItem('cdc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}());</script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── ANNOUNCEMENT BANNER ──────────────────────── -->
+  <div id="announcementBanner" class="announcement-banner" role="alert" aria-live="polite">
+    <div class="announcement-banner__inner">
+      <span class="announcement-banner__dot" aria-hidden="true"></span>
+      <p class="announcement-banner__text">
+        <em>Novo</em> — Terças exclusivas abertas para reserva em Maio 2025.
+        <a href="#reservas" class="announcement-banner__link" id="bannerCta">Ver disponibilidade →</a>
+      </p>
+      <button class="announcement-banner__close" id="bannerClose" aria-label="Fechar aviso">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M9 3L3 9M3 3l6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── LOGIN MODAL ────────────────────────────────── -->
+  <div id="loginModal" class="login-modal" role="dialog" aria-modal="true" aria-label="Entrar na sua conta" hidden>
+    <div class="login-modal__backdrop" id="loginBackdrop"></div>
+    <div class="login-modal__panel">
+      <button class="login-modal__close" id="loginClose" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="login-modal__brand">
+        <span class="login-modal__logo">Casa de Chá</span>
+        <div class="login-modal__ornament" aria-hidden="true"></div>
+      </div>
+
+      <div class="login-modal__body" id="loginBody">
+        <!-- Login view -->
+        <div class="login-modal__view" id="loginView">
+          <h2 class="login-modal__title">Bem-vindo de volta</h2>
+          <p class="login-modal__subtitle">Entre para gerenciar suas reservas e preferências.</p>
+          <div class="login-modal__form">
+            <div class="login-field">
+              <label class="login-field__label" for="loginEmail">E-mail</label>
+              <input type="email" id="loginEmail" class="login-field__input" placeholder="seu@email.com" autocomplete="email" />
+            </div>
+            <div class="login-field">
+              <label class="login-field__label" for="loginPassword">
+                Senha
+                <a href="#" class="login-field__forgot" id="forgotLink">Esqueceu?</a>
+              </label>
+              <input type="password" id="loginPassword" class="login-field__input" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button class="login-modal__submit" id="loginSubmit" type="button">
+              <span>Entrar</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="login-modal__switch">
+            Não tem conta?
+            <button type="button" class="login-modal__switch-btn" id="showRegister">Criar conta</button>
+          </p>
+          <div class="login-modal__divider"><span>ou</span></div>
+          <button class="login-modal__social" type="button" id="loginGoogle">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/><path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+            Continuar com Google
+          </button>
+        </div>
+
+        <!-- Register view -->
+        <div class="login-modal__view" id="registerView" hidden>
+          <h2 class="login-modal__title">Criar conta</h2>
+          <p class="login-modal__subtitle">Junte-se à experiência Casa de Chá.</p>
+          <div class="login-modal__form">
+            <div class="login-field">
+              <label class="login-field__label" for="regName">Nome completo</label>
+              <input type="text" id="regName" class="login-field__input" placeholder="Seu nome" autocomplete="name" />
+            </div>
+            <div class="login-field">
+              <label class="login-field__label" for="regEmail">E-mail</label>
+              <input type="email" id="regEmail" class="login-field__input" placeholder="seu@email.com" autocomplete="email" />
+            </div>
+            <div class="login-field">
+              <label class="login-field__label" for="regPassword">Senha</label>
+              <input type="password" id="regPassword" class="login-field__input" placeholder="Mínimo 8 caracteres" autocomplete="new-password" />
+            </div>
+            <button class="login-modal__submit" id="regSubmit" type="button">
+              <span>Criar conta</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="login-modal__switch">
+            Já tem conta?
+            <button type="button" class="login-modal__switch-btn" id="showLogin">Entrar</button>
+          </p>
+        </div>
+
+        <!-- Success view -->
+        <div class="login-modal__view login-modal__view--success" id="successView" hidden>
+          <div class="login-modal__success-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" stroke="var(--dourado)" stroke-width="1.2"/><path d="M10 16l4 4 8-8" stroke="var(--dourado)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 class="login-modal__title">Bem-vindo!</h2>
+          <p class="login-modal__subtitle">Acesso concedido. Explore suas reservas e preferências exclusivas.</p>
+          <button class="login-modal__submit" id="successClose" type="button">
+            <span>Explorar</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-modal__footer">
+        <span>Patrimônio IPHAN · Oscar Niemeyer · 1966</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LOADER ─────────────────────────────────── -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__wordmark">Casa de Chá</span>
+      <div class="loader__bar"><span class="loader__progress"></span></div>
+    </div>
+  </div>
+
+  <!-- ─── CURSOR ────────────────────────────────── -->
+  <div id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <!-- ─── NAVIGATION ────────────────────────────── -->
+  <header id="nav">
+    <a href="#hero" class="nav__logo" data-cursor="text">Casa de Chá</a>
+    <button class="nav__toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+    <nav class="nav__menu" id="navMenu" aria-label="Menu principal">
+      <ul>
+        <li><a href="#arquitetura" data-cursor="link" data-i18n="nav.arquitetura">Arquitetura</a></li>
+        <li><a href="#gastronomia" data-cursor="link" data-i18n="nav.gastronomia">Gastronomia</a></li>
+        <li><a href="#design" data-cursor="link" data-i18n="nav.design">Design</a></li>
+        <li><a href="#visitar" data-cursor="link" data-i18n="nav.visitar">Visitar</a></li>
+        <li><a href="#" class="nav__cta nav__login-btn" data-cursor="link" data-i18n="nav.login" id="navLoginBtn">Login</a></li>
+      </ul>
+      <div class="lang-switcher" aria-label="Selecionar idioma">
+        <button class="lang-btn active" data-lang="pt" aria-label="Português">PT</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" data-lang="es" aria-label="Español">ES</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.5 9.67A5.83 5.83 0 014.33 1.5a5.83 5.83 0 108.17 8.17z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 1.5V3M7 11v1.5M1.5 7H3M11 7h1.5M3.4 3.4l1.07 1.07M9.53 9.53l1.07 1.07M3.4 10.6l1.07-1.07M9.53 4.47l1.07-1.07" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ─── HERO ──────────────────────────────────── -->
+  <section id="hero" class="hero">
+    <div class="hero__bg" id="heroBg"></div>
+    <div class="hero__overlay"></div>
+
+    <div class="hero__content">
+      <p class="hero__eyebrow reveal-line" data-i18n="hero.eyebrow">Oscar Niemeyer · 1966 · Praça dos Três Poderes</p>
+      <h1 class="hero__title">
+        <span class="reveal-line" data-i18n="hero.line1">Onde a Arquitetura</span>
+        <span class="reveal-line italic" data-i18n="hero.line2">se torna</span>
+        <span class="reveal-line" data-i18n="hero.line3">Experiência</span>
+      </h1>
+      <p class="hero__sub reveal-line" data-i18n="hero.sub">Uma experiência gastronômica genuinamente brasileira no coração do modernismo de Brasília.</p>
+      <a href="#arquitetura" class="hero__cta reveal-line" data-cursor="link">
+        <span data-i18n="hero.cta">Descobrir</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <div class="hero__scroll-hint" aria-hidden="true">
+      <div class="hero__scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+
+    <div class="hero__corner-tag" aria-hidden="true">
+      <span data-i18n="hero.cornertag">Patrimônio IPHAN</span>
+    </div>
+  </section>
+
+  <!-- ─── MANIFESTO ─────────────────────────────── -->
+  <section id="manifesto" class="manifesto">
+    <div class="container">
+      <div class="manifesto__inner">
+        <div class="manifesto__ornament" aria-hidden="true"></div>
+        <blockquote class="manifesto__quote">
+          <p data-i18n="manifesto.quote">Projetada para ser atemporal.<br><em>Inaugurada para ser vivida.</em></p>
+        </blockquote>
+        <p class="manifesto__body" data-i18n="manifesto.body">
+          Em 1966, Niemeyer concebeu um espaço que dialoga com o céu de Brasília. Em 2024, o Senac-DF devolveu ao lugar a sua vocação mais profunda: reunir pessoas ao redor do que há de melhor na cultura e na gastronomia brasileira.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ARQUITETURA ────────────────────────────── -->
+  <section id="arquitetura" class="arquitetura">
+    <div class="arq__media">
+      <div class="arq__img-wrap" id="arqImg"></div>
+      <div class="arq__year" aria-hidden="true">1966</div>
+    </div>
+
+    <div class="arq__content">
+      <div class="section-label reveal-up" data-i18n="label.arquitetura">Arquitetura</div>
+      <h2 class="section-title reveal-up" data-i18n="title.arquitetura">
+        Uma obra<br><em>semienterrada</em><br>no tempo
+      </h2>
+      <div class="arq__body reveal-up">
+        <p data-i18n="arq.body1">Projetada entre 1965 e 1966 por Oscar Niemeyer, a Casa de Chá é um dos poucos edifícios em Brasília concebidos para uso civil e cultural na Praça dos Três Poderes — o coração cívico e simbólico do país.</p>
+        <p data-i18n="arq.body2">Semienterrada, com janelas ao longo de toda a sua extensão, o projeto cria uma visão livre do horizonte que gera uma sensação única de leveza e flutuação — como se o espaço repousasse sobre a paisagem.</p>
+      </div>
+      <div class="arq__tags reveal-up">
+        <span>Patrimônio IPHAN</span>
+        <span>Modernismo Brasileiro</span>
+        <span>Oscar Niemeyer</span>
+      </div>
+      <figure class="arq__pullquote reveal-up">
+        <blockquote data-i18n="arq.quote">"Uma sensação de leveza e flutuação — como se o espaço pertencesse ao horizonte."</blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ─── EXPERIÊNCIA ────────────────────────────── -->
+  <section id="experiencia" class="experiencia">
+    <div class="exp__bg" id="expBg"></div>
+    <div class="exp__overlay"></div>
+    <div class="exp__content">
+      <div class="exp__text">
+        <div class="section-label light reveal-up" data-i18n="label.experiencia">A Experiência</div>
+        <h2 class="section-title light reveal-up" data-i18n="title.experiencia">
+          O horizonte<br>como<br><em>moldura</em>
+        </h2>
+        <p class="exp__body reveal-up">
+          Sentar à Casa de Chá é deixar Brasília entrar. As janelas panorâmicas enquadram o Eixo Monumental como uma tela viva — arquitetura contemplando arquitetura.
+        </p>
+      </div>
+      <div class="exp__stats reveal-up">
+        <div class="exp__stat">
+          <span class="stat-number" data-target="35">0</span>
+          <span class="stat-label" data-i18n-stat="stat.convidados">convidados<br>por sessão</span>
+        </div>
+        <div class="exp__stat">
+          <span class="stat-number" data-target="3">0</span>
+          <span class="stat-label" data-i18n-stat="stat.horas">horas de<br>experiência</span>
+        </div>
+        <div class="exp__stat">
+          <span class="stat-number" data-target="58">0</span>
+          <span class="stat-label" data-i18n-stat="stat.anos">anos de<br>história</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GASTRONOMIA ────────────────────────────── -->
+  <section id="gastronomia" class="gastronomia">
+    <div class="gastro__header">
+      <div class="container">
+        <div class="section-label reveal-up" data-i18n="label.gastronomia">Gastronomia</div>
+        <h2 class="section-title reveal-up" data-i18n="title.gastronomia">
+          O Brasil<br>em cada <em>prato</em>
+        </h2>
+        <p class="gastro__intro reveal-up" data-i18n="gastro.intro">
+          Assinado pelo chef Gil Guimarães, o cardápio é uma viagem sensorial pelos biomas brasileiros — do Cerrado à Amazônia, da Caatinga ao Pantanal. Uma culinária contemporânea que honra a diversidade e a profundidade da cultura nacional.
+        </p>
+      </div>
+    </div>
+
+    <div class="gastro__grid">
+      <div class="gastro__card gastro__card--large" data-cursor="view">
+        <div class="gastro__card-img gastro__card-img--almoco"></div>
+        <div class="gastro__card-body">
+          <span class="gastro__card-tag" data-i18n="gastro.tag.almoco">Almoço</span>
+          <h3 data-i18n="gastro.card1.title">Meridiano Brasileiro</h3>
+          <p data-i18n="gastro.card1.desc">Uma curadoria de sabores que atravessa os cinco biomas nacionais, reimaginados com técnica contemporânea.</p>
+        </div>
+      </div>
+      <div class="gastro__card" data-cursor="view">
+        <div class="gastro__card-img gastro__card-img--cha"></div>
+        <div class="gastro__card-body">
+          <span class="gastro__card-tag" data-i18n="gastro.tag.cha">Chás</span>
+          <h3 data-i18n="gastro.card2.title">Rituais de Infusão</h3>
+          <p data-i18n="gastro.card2.desc">Seleção exclusiva de ervas e flores do Cerrado e arredores, preparados com ritual.</p>
+        </div>
+      </div>
+      <div class="gastro__card" data-cursor="view">
+        <div class="gastro__card-img gastro__card-img--lanches"></div>
+        <div class="gastro__card-body">
+          <span class="gastro__card-tag" data-i18n="gastro.tag.lanches">Lanches</span>
+          <h3 data-i18n="gastro.card3.title">Entre Horas</h3>
+          <p data-i18n="gastro.card3.desc">Bocados refinados que traduzem a hospitalidade brasileira em cada detalhe.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gastro__chef reveal-up">
+      <div class="gastro__chef-line" aria-hidden="true"></div>
+      <div class="gastro__chef-content">
+        <span class="gastro__chef-label" data-i18n="gastro.chef.label">Curadoria gastronômica</span>
+        <strong>Chef Gil Guimarães</strong>
+        <p data-i18n="gastro.chef.desc">Referência da cozinha brasiliense contemporânea, com foco na representatividade dos ingredientes e culturas do Brasil.</p>
+      </div>
+    </div>
+
+    <div class="gastro__menu-download reveal-up">
+      <a href="cardapio.html" class="btn btn--ghost" data-cursor="link">
+        <span data-i18n="btn.cardapio">Ver Cardápio Completo</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ─── DESIGN ─────────────────────────────────── -->
+  <section id="design" class="design">
+    <div class="design__intro">
+      <div class="container">
+        <div class="section-label reveal-up" data-i18n="label.design">Design &amp; Identidade</div>
+        <h2 class="section-title reveal-up" data-i18n="title.design">
+          O espaço como<br><em>obra total</em>
+        </h2>
+      </div>
+    </div>
+
+    <div class="design__track-wrap" id="designTrack">
+      <div class="design__track">
+
+        <article class="design__item design__item--text">
+          <h3 data-i18n="design.marca.title">A Marca</h3>
+          <p data-i18n="design.marca.body">O logotipo foi criado pelo designer Paulo Raymundo como homenagem a Niemeyer. As letras são compostas com a própria caligrafia do arquiteto — como se ele mesmo tivesse assinado o espaço que concebeu.</p>
+          <span class="design__detail" data-i18n="design.marca.detail">Design · Paulo Raymundo · Senac-DF</span>
+        </article>
+
+        <article class="design__item design__item--img" data-cursor="drag">
+          <div class="design__item-img design__item-img--mob"></div>
+          <div class="design__item-caption">
+            <span data-i18n="design.mob.cap">Mobiliário</span>
+            <p data-i18n="design.mob.cap2">Poltronas Jean Gillon — Galeria Aquiles</p>
+          </div>
+        </article>
+
+        <article class="design__item design__item--text">
+          <h3 data-i18n="design.mob.title">Mobiliário Brasiliense</h3>
+          <p data-i18n="design.mob.body">Em parceria com a Adepro-DF, o espaço foi mobilado com peças assinadas por designers locais. Um catálogo das obras documenta cada peça e seus criadores, celebrando o design produzido no coração do Brasil.</p>
+          <span class="design__detail" data-i18n="design.mob.detail">Curadoria · Adepro-DF</span>
+        </article>
+
+        <article class="design__item design__item--img" data-cursor="drag">
+          <div class="design__item-img design__item-img--map"></div>
+          <div class="design__item-caption">
+            <span data-i18n="design.map.cap">Brasília Design</span>
+            <p data-i18n="design.map.cap2">Um mapa criativo da cidade</p>
+          </div>
+        </article>
+
+        <article class="design__item design__item--text">
+          <h3 data-i18n="design.mapa.title">Mapa Brasília Design</h3>
+          <p data-i18n="design.mapa.body">Um guia turístico e criativo que conecta visitantes aos pontos culturais, arquitetônicos e de design da capital — transformando a visita em roteiro de descobertas.</p>
+          <span class="design__detail" data-i18n="design.mapa.detail">Publicação · Senac-DF</span>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── VISITAR ─────────────────────────────────── -->
+  <section id="visitar" class="visitar">
+    <div class="container">
+      <div class="visitar__header">
+        <div class="section-label reveal-up" data-i18n="label.visitar">Como Visitar</div>
+        <h2 class="section-title reveal-up" data-i18n="title.visitar">
+          Planeje sua<br><em>visita</em>
+        </h2>
+      </div>
+
+      <div class="visitar__grid">
+        <div class="visitar__card reveal-up">
+          <div class="visitar__card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.2"/><path d="M14 8v6l4 2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <h3 data-i18n="visitar.horarios">Horários</h3>
+          <ul data-i18n="visitar.hours.list">
+            <li>Terças-feiras</li>
+            <li>10h–13h</li>
+            <li>11h–14h</li>
+            <li>15h–18h</li>
+            <li>16h–19h</li>
+          </ul>
+          <p class="visitar__card-note" data-i18n="visitar.note.duracao">Duração: 3h por sessão</p>
+        </div>
+
+        <div class="visitar__card reveal-up">
+          <div class="visitar__card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3C10.13 3 7 6.13 7 10c0 5.25 7 15 7 15s7-9.75 7-15c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="10" r="2.5" stroke="currentColor" stroke-width="1.2"/></svg>
+          </div>
+          <h3 data-i18n="visitar.localizacao">Localização</h3>
+          <address data-i18n="visitar.address">
+            Praça dos Três Poderes<br>
+            Brasília — DF<br>
+            Ao lado do Palácio do Planalto
+          </address>
+          <a href="https://maps.google.com/?q=Casa+de+Chá+Praça+dos+Três+Poderes+Brasília" target="_blank" rel="noopener noreferrer" class="visitar__card-link" data-cursor="link">
+            <span data-i18n="visitar.map">Ver no mapa →</span>
+          </a>
+        </div>
+
+        <div class="visitar__card reveal-up">
+          <div class="visitar__card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="20" height="18" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M19 3v4M9 3v4M4 11h20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <h3 data-i18n="visitar.reservas">Reservas</h3>
+          <p data-i18n="visitar.reservas.desc">Espaço disponível para eventos corporativos exclusivos.</p>
+          <ul>
+            <li data-i18n="visitar.guests">Até 35 convidados</li>
+            <li data-i18n="visitar.consumacao">Consumação mínima inclusa</li>
+          </ul>
+          <a href="#reservas" class="visitar__card-link" data-cursor="link" data-i18n="visitar.reserva_link">Solicitar reserva →</a>
+        </div>
+
+        <div class="visitar__card reveal-up">
+          <div class="visitar__card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M22 17.5c-1.5 0-3-.24-4.33-.68a1 1 0 00-1.02.24l-2.3 2.3a15.04 15.04 0 01-6.71-6.71l2.3-2.3a1 1 0 00.24-1.02A13.46 13.46 0 019.5 6a1 1 0 00-1-1H5a1 1 0 00-1 1c0 9.39 7.61 17 17 17a1 1 0 001-1v-3.5a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+          </div>
+          <h3 data-i18n="visitar.contato">Contato</h3>
+          <ul>
+            <li>
+              <a href="https://wa.me/556137719818" target="_blank" rel="noopener noreferrer" data-cursor="link">(61) 3771-9818</a>
+            </li>
+            <li>
+              <a href="mailto:casadecha@df.senac.br" data-cursor="link">casadecha@df.senac.br</a>
+            </li>
+            <li>
+              <a href="https://instagram.com/casadechasenacdf" target="_blank" rel="noopener noreferrer" data-cursor="link">@casadechasenacdf</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── RESERVAS CTA ──────────────────────────── -->
+  <section id="reservas" class="reservas">
+    <div class="reservas__bg" aria-hidden="true"></div>
+    <div class="container">
+      <div class="reservas__content">
+        <div class="section-label light reveal-up" data-i18n="label.reservas">Eventos &amp; Reservas</div>
+        <h2 class="section-title light reveal-up" data-i18n="title.reservas">
+          Reserve o espaço<br>para o seu <em>evento</em>
+        </h2>
+        <p class="reservas__body reveal-up" data-i18n="reservas.body">
+          Um ambiente único, de 35 lugares, com gastronomia assinada e uma das vistas mais icônicas de Brasília. Ideal para encontros corporativos que merecem ser inesquecíveis.
+        </p>
+        <div class="reservas__info reveal-up">
+          <div class="reservas__info-item">
+            <span class="reservas__info-label" data-i18n="reservas.label.locacao">Locação</span>
+            <span class="reservas__info-value">R$ 6.000</span>
+          </div>
+          <div class="reservas__info-item">
+            <span class="reservas__info-label" data-i18n="reservas.label.consumacao">Consumação mínima</span>
+            <span class="reservas__info-value">R$ 3.850</span>
+          </div>
+          <div class="reservas__info-item">
+            <span class="reservas__info-label" data-i18n="reservas.label.disponibilidade">Disponibilidade</span>
+            <span class="reservas__info-value">Terças-feiras</span>
+          </div>
+        </div>
+        <div class="reservas__actions reveal-up">
+          <a href="https://wa.me/556137719818" target="_blank" rel="noopener noreferrer" class="btn btn--light" data-cursor="link">
+            <span data-i18n="btn.whatsapp">Reservar via WhatsApp</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="mailto:casadecha@df.senac.br" class="btn btn--ghost-light" data-cursor="link" data-i18n="btn.email">Enviar e-mail</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────── -->
+  <footer id="footer" class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <span class="footer__logo">Casa de Chá</span>
+          <p data-i18n="footer.desc">Uma empresa pedagógica Senac-DF.<br>Gastronomia, design e memória na Praça dos Três Poderes.</p>
+        </div>
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.explorar">Explorar</span>
+            <ul>
+              <li><a href="#arquitetura" data-cursor="link" data-i18n="nav.arquitetura">Arquitetura</a></li>
+              <li><a href="#gastronomia" data-cursor="link" data-i18n="nav.gastronomia">Gastronomia</a></li>
+              <li><a href="#design" data-cursor="link" data-i18n="nav.design">Design</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.visita">Visita</span>
+            <ul>
+              <li><a href="#visitar" data-cursor="link" data-i18n="footer.nav.como">Como Visitar</a></li>
+              <li><a href="#reservas" data-cursor="link" data-i18n="footer.nav.eventos">Eventos</a></li>
+              <li><a href="https://instagram.com/casadechasenacdf" target="_blank" rel="noopener noreferrer" data-cursor="link">Instagram</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.contato">Contato</span>
+            <ul>
+              <li><a href="https://wa.me/556137719818" target="_blank" rel="noopener noreferrer" data-cursor="link">(61) 3771-9818</a></li>
+              <li><a href="mailto:casadecha@df.senac.br" data-cursor="link">casadecha@df.senac.br</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <p data-i18n="footer.bottom1">© 2024 Casa de Chá — Senac-DF · Praça dos Três Poderes, Brasília</p>
+        <p data-i18n="footer.bottom2">Patrimônio arquitetônico tombado pelo IPHAN</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── AI AGENT ────────────────────────────────── -->
+  <div id="aiAgent" class="agent" aria-live="polite">
+    <button class="agent__toggle" id="agentToggle" aria-label="Abrir assistente virtual" aria-expanded="false">
+      <svg class="agent__toggle-icon agent__toggle-icon--chat" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2C6.03 2 2 5.81 2 10.5c0 2.1.8 4 2.1 5.5L3 20l4.3-1.3C8.4 19.5 9.68 19.8 11 19.8c4.97 0 9-3.81 9-8.5S15.97 2 11 2z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="11" cy="10.5" r="1" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1" fill="currentColor"/></svg>
+      <svg class="agent__toggle-icon agent__toggle-icon--close" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M14 4L4 14M4 4l10 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="agent__toggle-label" data-i18n="agent.label">Assistente</span>
+    </button>
+
+    <div class="agent__panel" id="agentPanel" role="dialog" aria-label="Assistente virtual Casa de Chá" hidden>
+      <div class="agent__header">
+        <div class="agent__header-info">
+          <span class="agent__dot" aria-hidden="true"></span>
+          <div>
+            <strong data-i18n="agent.name">Assistente Virtual</strong>
+            <span data-i18n="agent.status">Casa de Chá · Disponível</span>
+          </div>
+        </div>
+        <button class="agent__close" id="agentClose" aria-label="Fechar assistente">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="agent__messages" id="agentMessages" data-lenis-prevent>
+        <div class="agent__message agent__message--bot">
+          <p data-i18n="agent.greeting1">Olá. Sou o assistente virtual da Casa de Chá.</p>
+          <p data-i18n="agent.greeting2">Posso ajudá-lo com informações sobre o espaço, horários, reservas, cardápio ou arquitetura. Como posso ajudar?</p>
+        </div>
+        <div class="agent__suggestions" id="agentSuggestions">
+          <button class="agent__suggestion" data-query="horário de funcionamento" data-i18n="chip.horarios">Horários</button>
+          <button class="agent__suggestion" data-query="reserva evento" data-i18n="chip.reservas">Reservas</button>
+          <button class="agent__suggestion" data-query="cardápio gastronomia" data-i18n="chip.cardapio">Cardápio</button>
+          <button class="agent__suggestion" data-query="arquitetura niemeyer" data-i18n="chip.arquitetura">Arquitetura</button>
+        </div>
+      </div>
+
+      <div class="agent__input-wrap">
+        <input
+          type="text"
+          id="agentInput"
+          class="agent__input"
+          placeholder="Faça uma pergunta…" data-i18n="agent.placeholder"
+          autocomplete="off"
+          aria-label="Mensagem para o assistente"
+        />
+        <button class="agent__send" id="agentSend" aria-label="Enviar mensagem">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8H2M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCROLL PROGRESS BAR ──────────────────────── -->
+  <div id="scrollProgress" class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__track">
+      <div class="scroll-progress__fill" id="scrollFill"></div>
+    </div>
+    <div class="scroll-progress__sections">
+      <span class="scroll-progress__section" data-label="Início" data-target="hero"></span>
+      <span class="scroll-progress__section" data-label="Arquitetura" data-target="arquitetura"></span>
+      <span class="scroll-progress__section" data-label="Gastronomia" data-target="gastronomia"></span>
+      <span class="scroll-progress__section" data-label="Design" data-target="design"></span>
+      <span class="scroll-progress__section" data-label="Visitar" data-target="visitar"></span>
+      <span class="scroll-progress__section" data-label="Reservas" data-target="reservas"></span>
+    </div>
+    <span class="scroll-progress__pct" id="scrollPct">0%</span>
+  </div>
+
+  <!-- ─── MASCOT ────────────────────────────────────── -->
+  <div id="mascot" class="mascot" aria-label="Mascote Casa de Chá" role="complementary">
+    <div class="mascot__bubble" id="mascotBubble" hidden>
+      <p class="mascot__bubble-text" id="mascotText">Bem-vindo à Casa de Chá!</p>
+      <button class="mascot__bubble-close" id="mascotBubbleClose" aria-label="Fechar">×</button>
+    </div>
+    <button class="mascot__body" id="mascotBtn" aria-label="Falar com o mascote">
+      <!-- SVG Mascot: Bule modernista inspirado em Niemeyer -->
+      <svg class="mascot__svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Corpo do bule — forma orgânica -->
+        <ellipse cx="38" cy="46" rx="22" ry="18" fill="#B89354" opacity="0.95"/>
+        <!-- Reflexo -->
+        <ellipse cx="33" cy="40" rx="7" ry="5" fill="white" opacity="0.12" transform="rotate(-20 33 40)"/>
+        <!-- Tampa -->
+        <ellipse cx="38" cy="28" rx="13" ry="5" fill="#D4AF72"/>
+        <!-- Botão da tampa -->
+        <circle cx="38" cy="24" r="3.5" fill="#B89354"/>
+        <circle cx="38" cy="24" r="1.5" fill="#D4AF72"/>
+        <!-- Bico — curva modernista -->
+        <path d="M60 42 Q72 36 68 28 Q66 24 62 26" stroke="#D4AF72" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <!-- Vapor do bico -->
+        <path class="mascot__steam mascot__steam--1" d="M65 22 Q67 18 64 15" stroke="#D4AF72" stroke-width="1.5" stroke-linecap="round" opacity="0.6" fill="none"/>
+        <path class="mascot__steam mascot__steam--2" d="M69 21 Q71 17 68 14" stroke="#D4AF72" stroke-width="1.5" stroke-linecap="round" opacity="0.4" fill="none"/>
+        <!-- Alça -->
+        <path d="M16 38 Q6 38 6 46 Q6 54 16 54" stroke="#D4AF72" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <!-- Base -->
+        <ellipse cx="38" cy="63" rx="18" ry="4" fill="#9A7A3E" opacity="0.6"/>
+        <!-- Olhos do mascote -->
+        <circle class="mascot__eye mascot__eye--l" cx="31" cy="44" r="3.5" fill="white"/>
+        <circle class="mascot__eye mascot__eye--r" cx="45" cy="44" r="3.5" fill="white"/>
+        <circle class="mascot__pupil mascot__pupil--l" cx="32" cy="44.5" r="2" fill="#2E2D2A"/>
+        <circle class="mascot__pupil mascot__pupil--r" cx="46" cy="44.5" r="2" fill="#2E2D2A"/>
+        <!-- Shine nos olhos -->
+        <circle cx="33" cy="43.5" r="0.7" fill="white"/>
+        <circle cx="47" cy="43.5" r="0.7" fill="white"/>
+        <!-- Sorriso -->
+        <path class="mascot__mouth" d="M33 51 Q38 55 43 51" stroke="#2E2D2A" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <!-- Bochechas -->
+        <ellipse cx="27" cy="50" rx="3.5" ry="2" fill="#C27B5A" opacity="0.5"/>
+        <ellipse cx="49" cy="50" rx="3.5" ry="2" fill="#C27B5A" opacity="0.5"/>
+      </svg>
+      <span class="mascot__label">Chazinho</span>
+    </button>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

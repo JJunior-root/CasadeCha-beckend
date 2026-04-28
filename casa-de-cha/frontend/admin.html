@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administração — Casa de Chá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+  <script>(function(){var t=localStorage.getItem('cdc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}());</script>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">Casa de Chá<small>Painel Admin</small></div>
+      <span class="sidebar__role">Administrador</span>
+      <nav class="nav" id="nav">
+        <button class="nav__item active" data-view="dashboard"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</button>
+        <button class="nav__item" data-view="cardapio"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cardápio</button>
+        <button class="nav__item" data-view="usuarios"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Usuários</button>
+        <button class="nav__item" data-view="relatorios"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-7"/></svg>Relatórios</button>
+        <button class="nav__item" data-view="reservas"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Reservas</button>
+      </nav>
+      <div class="sidebar__user">
+        <div class="avatar" id="userAvatar">A</div>
+        <div class="sidebar__user-info">
+          <strong id="userName">Admin</strong>
+          <small id="userEmail">admin@casadecha.com</small>
+        </div>
+        <button class="logout" id="logoutBtn" title="Sair">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="row" style="gap:.8rem">
+          <button class="menu-toggle" id="menuToggle">≡</button>
+          <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="sub" id="pageSub">Visão geral em tempo real</div>
+          </div>
+        </div>
+        <div class="topbar__actions">
+          <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="globalSearch" placeholder="Buscar…" /></div>
+          <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <section id="view"></section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal__panel">
+      <h2 id="modalTitle">Título</h2>
+      <p class="muted" id="modalSub">Subtítulo</p>
+      <div id="modalBody"></div>
+      <div class="modal__actions">
+        <button class="btn btn-outline" id="modalCancel">Cancelar</button>
+        <button class="btn btn-dark" id="modalSave">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const user = CDC.requireRole('admin');
+    if (!user) throw new Error('redirect');
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userEmail').textContent = user.email;
+    document.getElementById('userAvatar').textContent = user.name[0];
+    document.getElementById('logoutBtn').onclick = () => CDC.logout();
+
+    // Sidebar mobile com overlay
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    function toggleSidebar(force) {
+      const open = force !== undefined ? force : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      overlay.classList.toggle('show', open);
+    }
+    document.getElementById('menuToggle').onclick = () => toggleSidebar();
+    overlay.onclick = () => toggleSidebar(false);
+
+    // Tema dark/light
+    const themeBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    function setIcon(){
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeIcon.innerHTML = dark
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+    }
+    setIcon();
+    themeBtn.onclick = () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (dark) { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('cdc-theme','light'); }
+      else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('cdc-theme','dark'); }
+      setIcon();
+    };
+
+    CDC.ready.then(function() {
+    let data = CDC.getData();
+    const view = document.getElementById('view');
+    const titles = {
+      dashboard: ['Dashboard', 'Visão geral em tempo real'],
+      cardapio: ['Cardápio', 'Gerencie pratos, chás e combos'],
+      usuarios: ['Usuários', 'Equipe e clientes cadastrados'],
+      relatorios: ['Relatórios', 'Vendas, performance e tendências'],
+      reservas: ['Reservas', 'Agenda da casa'],
+    };
+    let currentView = 'dashboard';
+
+    document.querySelectorAll('.nav__item').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.nav__item').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentView = b.dataset.view;
+        document.getElementById('pageTitle').textContent = titles[currentView][0];
+        document.getElementById('pageSub').textContent = titles[currentView][1];
+        toggleSidebar(false);
+        render();
+      };
+    });
+
+    /* ───────── RENDERERS ───────── */
+    function render() { ({ dashboard: renderDash, cardapio: renderCard, usuarios: renderUsers, relatorios: renderRel, reservas: renderRes })[currentView](); }
+
+    function renderDash() {
+      const totalVendas = data.pedidos.reduce((s, p) => s + p.total, 0);
+      const novos = data.pedidos.filter(p => p.status === 'novo').length;
+      const ocupadas = data.mesas.filter(m => m.status === 'ocupada').length;
+      const clientes = data.usuarios.filter(u => u.role === 'usuario').length;
+
+      view.innerHTML = `
+        <div class="grid grid-4 section">
+          ${stat('Receita do dia', 'R$ ' + totalVendas.toFixed(2), '+12,4%')}
+          ${stat('Pedidos novos', novos, novos > 0 ? '+' + novos + ' agora' : 'estável')}
+          ${stat('Mesas ocupadas', ocupadas + '/' + data.mesas.length, Math.round(ocupadas/data.mesas.length*100) + '% ocupação')}
+          ${stat('Clientes ativos', clientes, '+2 esta semana')}
+        </div>
+
+        <div class="grid grid-2-1 section">
+          <div class="card">
+            <h3 class="section-title">Vendas por dia <small>Últimos 7 dias</small></h3>
+            <div class="chart" id="chart"></div>
+            <div class="chart__labels"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Top 5 itens</h3>
+            <div id="topItems"></div>
+          </div>
+        </div>
+
+        <div class="card section">
+          <h3 class="section-title">Pedidos recentes <small>Atualizado agora</small></h3>
+          <table class="table">
+            <thead><tr><th>#</th><th>Mesa</th><th>Itens</th><th>Total</th><th>Status</th><th>Hora</th></tr></thead>
+            <tbody>${data.pedidos.map(p => `
+              <tr>
+                <td><strong>#${p.id}</strong></td>
+                <td>Mesa ${p.mesa}</td>
+                <td>${p.itens.map(i => i.qtd + 'x ' + i.nome).join(', ')}</td>
+                <td><strong>R$ ${p.total.toFixed(2)}</strong></td>
+                <td>${statusBadge(p.status)}</td>
+                <td>${p.hora}</td>
+              </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+
+      // Chart
+      const vals = [320, 410, 285, 520, 680, 890, 740];
+      const max = Math.max(...vals);
+      document.getElementById('chart').innerHTML = vals.map(v => `<div class="chart__bar" style="height:${v/max*100}%" data-value="R$${v}"></div>`).join('');
+
+      // Top items
+      const counts = {};
+      data.pedidos.forEach(p => p.itens.forEach(i => counts[i.nome] = (counts[i.nome] || 0) + i.qtd));
+      const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      document.getElementById('topItems').innerHTML = top.map(([n,q],i)=>`
+        <div style="display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--areia)">
+          <div><span style="color:var(--dourado);font-family:var(--ff-display);font-size:1.2rem;margin-right:.6rem">${i+1}</span>${n}</div>
+          <strong>${q}</strong>
+        </div>`).join('') || '<p class="muted">Sem dados</p>';
+    }
+
+    function stat(label, value, delta) {
+      return `<div class="card stat"><div class="stat__label">${label}</div><div class="stat__value">${value}</div><div class="stat__delta">↗ ${delta}</div></div>`;
+    }
+    function statusBadge(s) {
+      const map = { novo: ['gold','Novo'], preparo:['blue','Em preparo'], pronto:['green','Pronto'], entregue:['gray','Entregue'] };
+      const [cls,txt] = map[s] || ['gray',s];
+      return `<span class="badge badge-${cls}">${txt}</span>`;
+    }
+
+    /* CARDÁPIO */
+    function renderCard() {
+      const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+      const items = data.cardapio.filter(i => i.nome.toLowerCase().includes(q));
+      view.innerHTML = `
+        <div class="row section">
+          <button class="btn btn-dark" id="addItem">+ Novo item</button>
+          <span class="muted">${items.length} itens</span>
+          <div class="spacer"></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Status</th><th></th></tr></thead>
+            <tbody>${items.map(i => `
+              <tr>
+                <td><strong>${i.nome}</strong><div class="muted" style="font-size:.78rem">${i.descricao}</div></td>
+                <td><span class="badge badge-gold">${i.categoria}</span></td>
+                <td><strong>R$ ${i.preco.toFixed(2)}</strong></td>
+                <td>${i.ativo ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-red">Inativo</span>'}</td>
+                <td class="row" style="justify-content:flex-end">
+                  <button class="btn btn-sm btn-outline" data-edit="${i.id}">Editar</button>
+                  <button class="btn btn-sm btn-outline" data-toggle="${i.id}">${i.ativo ? 'Desativar' : 'Ativar'}</button>
+                  <button class="btn btn-sm btn-danger" data-del="${i.id}">Remover</button>
+                </td>
+              </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('addItem').onclick = () => editItem(null);
+      view.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editItem(+b.dataset.edit));
+      view.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+        const it = data.cardapio.find(x=>x.id==b.dataset.toggle); it.ativo = !it.ativo;
+        CDC.setData(data); CDC.toast(it.nome + (it.ativo?' ativado':' desativado')); render();
+      });
+      view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        if (!confirm('Remover este item?')) return;
+        data.cardapio = data.cardapio.filter(x => x.id != b.dataset.del);
+        CDC.setData(data); CDC.toast('Item removido','error'); render();
+      });
+    }
+    function editItem(id) {
+      const it = id ? {...data.cardapio.find(x=>x.id===id)} : { id:Date.now(), nome:'', categoria:'Chás', preco:0, descricao:'', img:'img/cardapio.jpg', ativo:true };
+      openModal(id?'Editar item':'Novo item','Preencha as informações',`
+        <div class="field"><label>Nome</label><input id="f_nome" value="${it.nome}"/></div>
+        <div class="field"><label>Categoria</label><select id="f_cat">${['Chás','Doces','Salgados','Combos'].map(c=>`<option ${c===it.categoria?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>Preço (R$)</label><input id="f_preco" type="number" step="0.01" value="${it.preco}"/></div>
+        <div class="field"><label>Descrição</label><textarea id="f_desc">${it.descricao}</textarea></div>
+      `, () => {
+        it.nome = document.getElementById('f_nome').value.trim();
+        it.categoria = document.getElementById('f_cat').value;
+        it.preco = parseFloat(document.getElementById('f_preco').value) || 0;
+        it.descricao = document.getElementById('f_desc').value.trim();
+        if (!it.nome) { CDC.toast('Nome obrigatório','error'); return false; }
+        if (id) data.cardapio = data.cardapio.map(x => x.id===id ? it : x);
+        else data.cardapio.push(it);
+        CDC.setData(data); CDC.toast('Item salvo'); render();
+      });
+    }
+
+    /* USUÁRIOS */
+    function renderUsers() {
+      const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+      const us = data.usuarios.filter(u => u.nome.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+      view.innerHTML = `
+        <div class="row section">
+          <button class="btn btn-dark" id="addUser">+ Novo usuário</button>
+          <span class="muted">${us.length} cadastrados</span>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Cadastro</th><th></th></tr></thead>
+            <tbody>${us.map(u => `
+              <tr>
+                <td><div class="row"><div class="avatar" style="width:32px;height:32px;font-size:.85rem">${u.nome[0]}</div><strong>${u.nome}</strong></div></td>
+                <td>${u.email}</td>
+                <td>${roleBadge(u.role)}</td>
+                <td class="muted">${u.criado}</td>
+                <td class="row" style="justify-content:flex-end">
+                  <button class="btn btn-sm btn-outline" data-eu="${u.id}">Editar</button>
+                  <button class="btn btn-sm btn-danger" data-du="${u.id}">Remover</button>
+                </td>
+              </tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+      document.getElementById('addUser').onclick = () => editUser(null);
+      view.querySelectorAll('[data-eu]').forEach(b => b.onclick = () => editUser(+b.dataset.eu));
+      view.querySelectorAll('[data-du]').forEach(b => b.onclick = () => {
+        if (!confirm('Remover este usuário?')) return;
+        data.usuarios = data.usuarios.filter(x => x.id != b.dataset.du);
+        CDC.setData(data); CDC.toast('Usuário removido','error'); render();
+      });
+    }
+    function roleBadge(r){return {admin:'<span class="badge badge-red">Admin</span>',colaborador:'<span class="badge badge-blue">Colaborador</span>',usuario:'<span class="badge badge-gray">Cliente</span>'}[r]||r}
+    function editUser(id) {
+      const u = id ? {...data.usuarios.find(x=>x.id===id)} : { id:Date.now(), nome:'', email:'', role:'usuario', criado:new Date().toISOString().slice(0,10) };
+      openModal(id?'Editar usuário':'Novo usuário','',`
+        <div class="field"><label>Nome</label><input id="u_nome" value="${u.nome}"/></div>
+        <div class="field"><label>E-mail</label><input id="u_email" type="email" value="${u.email}"/></div>
+        <div class="field"><label>Perfil</label><select id="u_role">${['usuario','colaborador','admin'].map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></div>
+      `, () => {
+        u.nome = document.getElementById('u_nome').value.trim();
+        u.email = document.getElementById('u_email').value.trim();
+        u.role = document.getElementById('u_role').value;
+        if (!u.nome || !u.email) { CDC.toast('Preencha tudo','error'); return false; }
+        if (id) data.usuarios = data.usuarios.map(x => x.id===id ? u : x);
+        else data.usuarios.push(u);
+        CDC.setData(data); CDC.toast('Usuário salvo'); render();
+      });
+    }
+
+    /* RELATÓRIOS */
+    function renderRel() {
+      const porCat = {};
+      data.cardapio.forEach(c => porCat[c.categoria] = (porCat[c.categoria] || 0) + c.preco);
+      const totalSemana = [3200, 4100, 2850, 5200, 6800, 8900, 7400];
+      view.innerHTML = `
+        <div class="grid grid-3 section">
+          ${stat('Receita semana','R$ ' + totalSemana.reduce((a,b)=>a+b,0).toLocaleString('pt-BR'),'+18% vs anterior')}
+          ${stat('Ticket médio','R$ 87,40','+R$ 4,20')}
+          ${stat('Reservas','148','+22 este mês')}
+        </div>
+        <div class="grid grid-2 section">
+          <div class="card">
+            <h3 class="section-title">Receita semanal</h3>
+            <div class="chart">${totalSemana.map(v=>`<div class="chart__bar" style="height:${v/Math.max(...totalSemana)*100}%" data-value="R$${v}"></div>`).join('')}</div>
+            <div class="chart__labels"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Distribuição por categoria</h3>
+            ${Object.entries(porCat).map(([k,v])=>{
+              const max = Math.max(...Object.values(porCat));
+              return `<div style="margin-bottom:.9rem">
+                <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.3rem"><span>${k}</span><strong>R$ ${v.toFixed(0)}</strong></div>
+                <div style="height:8px;background:var(--areia);border-radius:4px;overflow:hidden"><div style="width:${v/max*100}%;height:100%;background:var(--dourado)"></div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Exportar dados</h3>
+          <div class="row">
+            <button class="btn btn-outline" id="exp1">📊 Vendas (CSV)</button>
+            <button class="btn btn-outline" id="exp2">👥 Usuários (CSV)</button>
+            <button class="btn btn-outline" id="exp3">📑 Relatório completo (PDF)</button>
+          </div>
+        </div>`;
+      ['exp1','exp2','exp3'].forEach(id => document.getElementById(id).onclick = () => CDC.toast('Relatório gerado e enviado por e-mail'));
+    }
+
+    /* RESERVAS */
+    function renderRes() {
+      view.innerHTML = `
+        <div class="card">
+          <h3 class="section-title">Próximas reservas <small>${data.reservas.length} agendadas</small></h3>
+          <table class="table">
+            <thead><tr><th>Cliente</th><th>Data</th><th>Hora</th><th>Pessoas</th><th>Status</th><th></th></tr></thead>
+            <tbody>${data.reservas.map(r => `
+              <tr>
+                <td><strong>${r.cliente}</strong></td>
+                <td>${new Date(r.data).toLocaleDateString('pt-BR')}</td>
+                <td>${r.hora}</td>
+                <td>${r.pessoas}</td>
+                <td>${r.status==='confirmada'?'<span class="badge badge-green">Confirmada</span>':'<span class="badge badge-gold">Pendente</span>'}</td>
+                <td class="row" style="justify-content:flex-end">
+                  ${r.status==='pendente'?`<button class="btn btn-sm btn-dark" data-conf="${r.id}">Confirmar</button>`:''}
+                  <button class="btn btn-sm btn-danger" data-canc="${r.id}">Cancelar</button>
+                </td>
+              </tr>`).join('') || '<tr><td colspan="6" class="empty">Sem reservas</td></tr>'}</tbody>
+          </table>
+        </div>`;
+      view.querySelectorAll('[data-conf]').forEach(b=>b.onclick=()=>{
+        data.reservas.find(x=>x.id==b.dataset.conf).status='confirmada';
+        CDC.setData(data); CDC.toast('Reserva confirmada'); render();
+      });
+      view.querySelectorAll('[data-canc]').forEach(b=>b.onclick=()=>{
+        if(!confirm('Cancelar reserva?'))return;
+        data.reservas = data.reservas.filter(x=>x.id!=b.dataset.canc);
+        CDC.setData(data); CDC.toast('Reserva cancelada','error'); render();
+      });
+    }
+
+    /* MODAL */
+    function openModal(title, sub, body, onSave) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalSub').textContent = sub;
+      document.getElementById('modalBody').innerHTML = body;
+      const m = document.getElementById('modal');
+      m.classList.add('open');
+      document.getElementById('modalCancel').onclick = () => m.classList.remove('open');
+      document.getElementById('modalSave').onclick = () => {
+        if (onSave() !== false) m.classList.remove('open');
+      };
+    }
+
+    document.getElementById('globalSearch').addEventListener('input', () => {
+      if (currentView === 'cardapio' || currentView === 'usuarios') render();
+    });
+
+    render();
+    }); // CDC.ready
+  </script>
+  <script src="ai-assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cardápio Casa de Chá — Gastronomia brasileira contemporânea assinada pelo Chef Gil Guimarães." />
+  <title>Cardápio — Casa de Chá · Oscar Niemeyer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cardapio.css" />
+  <script>(function(){var t=localStorage.getItem('cdc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}());</script>
+</head>
+<body>
+
+  <!-- ─── LOADER ─────────────────────────────────── -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__wordmark">Casa de Chá</span>
+      <div class="loader__bar"><span class="loader__progress"></span></div>
+    </div>
+  </div>
+
+  <!-- ─── CURSOR ────────────────────────────────── -->
+  <div id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <!-- ─── NAVIGATION ────────────────────────────── -->
+  <header id="nav" class="scrolled">
+    <a href="index.html" class="nav__logo" data-cursor="text">Casa de Chá</a>
+    <button class="nav__toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+    <nav class="nav__menu" id="navMenu" aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html#arquitetura" data-cursor="link" data-i18n="nav.arquitetura">Arquitetura</a></li>
+        <li><a href="index.html#gastronomia" data-cursor="link" data-i18n="nav.gastronomia">Gastronomia</a></li>
+        <li><a href="index.html#design" data-cursor="link" data-i18n="nav.design">Design</a></li>
+        <li><a href="index.html#visitar" data-cursor="link" data-i18n="nav.visitar">Visitar</a></li>
+        <li><a href="index.html#reservas" class="nav__cta" data-cursor="link" data-i18n="nav.reservar">Reservar</a></li>
+      </ul>
+      <div class="lang-switcher" aria-label="Selecionar idioma">
+        <button class="lang-btn active" data-lang="pt">PT</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="theme-toggle" id="themeToggle" aria-label="Ativar modo escuro">
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.5 9.67A5.83 5.83 0 014.33 1.5a5.83 5.83 0 108.17 8.17z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 1.5V3M7 11v1.5M1.5 7H3M11 7h1.5M3.4 3.4l1.07 1.07M9.53 9.53l1.07 1.07M3.4 10.6l1.07-1.07M9.53 4.47l1.07-1.07" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ─── HERO CARDÁPIO ─────────────────────────── -->
+  <section class="menu-hero">
+    <div class="menu-hero__bg"></div>
+    <div class="menu-hero__overlay"></div>
+    <div class="menu-hero__content">
+      <a href="index.html" class="menu-hero__back reveal-up" data-cursor="link">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 7H3M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n-card="back">Voltar ao início</span>
+      </a>
+      <div class="section-label light reveal-up" data-i18n-card="label.hero">Gastronomia</div>
+      <h1 class="menu-hero__title reveal-up">
+        <span data-i18n-card="hero.line1">O Brasil</span><br>
+        <em data-i18n-card="hero.line2">em cada prato</em>
+      </h1>
+      <p class="menu-hero__sub reveal-up" data-i18n-card="hero.sub">
+        Curadoria do Chef Gil Guimarães — uma viagem sensorial pelos biomas e culturas do Brasil.
+      </p>
+    </div>
+    <div class="menu-hero__lang">PT · EN · ES</div>
+  </section>
+
+  <!-- ─── CHEF INTRO ────────────────────────────── -->
+  <section class="menu-chef">
+    <div class="container">
+      <div class="menu-chef__inner reveal-up">
+        <div class="menu-chef__text">
+          <div class="section-label" data-i18n-card="chef.label">Curadoria Gastronômica</div>
+          <h2 class="section-title" data-i18n-card="chef.name">Chef Gil Guimarães</h2>
+          <p data-i18n-card="chef.bio">Referência da cozinha brasiliense contemporânea, Gil Guimarães concebeu um cardápio que celebra a riqueza dos biomas brasileiros — do Cerrado à Amazônia, da Caatinga ao Pampa. Cada prato é uma narrativa de ingredientes, territórios e memórias afetivas do Brasil.</p>
+          <p data-i18n-card="chef.bio2">Disponível em português, inglês e espanhol, o cardápio reflete o compromisso da Casa de Chá em receber visitantes de todo o mundo com excelência e identidade cultural genuína.</p>
+        </div>
+        <div class="menu-chef__detail" aria-hidden="true">
+          <span>Gil</span>
+          <span>Guimarães</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MENU CONTENT ──────────────────────────── -->
+  <main class="menu-content">
+    <div class="container">
+
+      <!-- ALMOÇO -->
+      <section class="menu-category reveal-up">
+        <div class="menu-category__header">
+          <div class="menu-category__accent" aria-hidden="true"></div>
+          <div>
+            <span class="section-label" data-i18n-card="cat.almoco.label">Almoço</span>
+            <h2 class="menu-category__title" data-i18n-card="cat.almoco.title">Meridiano Brasileiro</h2>
+            <p class="menu-category__desc" data-i18n-card="cat.almoco.desc">
+              Servido às terças-feiras, o almoço é uma experiência completa em três momentos — entrada, prato principal e sobremesa — com ingredientes sazonais dos biomas nacionais.
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-items">
+          <div class="menu-item reveal-up">
+            <div class="menu-item__header">
+              <div>
+                <span class="menu-item__cat" data-i18n-card="item.entrada">Entrada</span>
+                <h3 class="menu-item__name" data-i18n-card="item.1.name">Creme de Milho do Cerrado</h3>
+              </div>
+              <span class="menu-item__tag" data-i18n-card="tag.cerrado">Cerrado</span>
+            </div>
+            <p class="menu-item__desc" data-i18n-card="item.1.desc">Creme aveludado de milho crioulo com couves do Cerrado, óleo de pequi e crispy de pinhão. Uma entrada que evoca as savanas centrais do Brasil.</p>
+          </div>
+
+          <div class="menu-item reveal-up">
+            <div class="menu-item__header">
+              <div>
+                <span class="menu-item__cat" data-i18n-card="item.principal">Prato Principal</span>
+                <h3 class="menu-item__name" data-i18n-card="item.2.name">Filé ao Tamarindo com Farofa de Castanhas</h3>
+              </div>
+              <span class="menu-item__tag" data-i18n-card="tag.amazonia">Amazônia</span>
+            </div>
+            <p class="menu-item__desc" data-i18n-card="item.2.desc">Corte nobre ao molho de tamarindo amazônico, acompanhado de farofa artesanal de castanhas-do-pará e purê de mandioca defumada. A Amazônia no centro do prato.</p>
+          </div>
+
+          <div class="menu-item reveal-up">
+            <div class="menu-item__header">
+              <div>
+                <span class="menu-item__cat" data-i18n-card="item.sobremesa">Sobremesa</span>
+                <h3 class="menu-item__name" data-i18n-card="item.3.name">Trouxinha de Cupuaçu com Brigadeiro</h3>
+              </div>
+              <span class="menu-item__tag" data-i18n-card="tag.norte">Norte</span>
+            </div>
+            <p class="menu-item__desc" data-i18n-card="item.3.desc">Massa delicada preenchida com ganache de cupuaçu, acompanhada de brigadeiro desconstruído e telha de castanha. Doçura com profundidade tropical.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="menu-divider" aria-hidden="true"></div>
+
+      <!-- CHÁS & INFUSÕES -->
+      <section class="menu-category reveal-up">
+        <div class="menu-category__header">
+          <div class="menu-category__accent menu-category__accent--verde" aria-hidden="true"></div>
+          <div>
+            <span class="section-label" data-i18n-card="cat.cha.label">Chás &amp; Infusões</span>
+            <h2 class="menu-category__title" data-i18n-card="cat.cha.title">Rituais de Infusão</h2>
+            <p class="menu-category__desc" data-i18n-card="cat.cha.desc">
+              Seleção de ervas, flores e raízes colhidas nos biomas brasileiros, preparadas com ritual e intenção. Cada xícara é uma conversa com a natureza do Brasil.
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-items menu-items--grid">
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="cha.1.name">Erva-mate do Sul</h3>
+            <p class="menu-item__desc" data-i18n-card="cha.1.desc">Infusão tradicional gaúcha servida quente, com folhas selecionadas e torrefação artesanal.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.sul">Pampa · Sul</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="cha.2.name">Hibisco &amp; Gengibre do Nordeste</h3>
+            <p class="menu-item__desc" data-i18n-card="cha.2.desc">Flores de hibisco da Caatinga com gengibre fresco — uma infusão vibrante e revigorante.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.nordeste">Caatinga · Nordeste</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="cha.3.name">Blend do Cerrado</h3>
+            <p class="menu-item__desc" data-i18n-card="cha.3.desc">Composição exclusiva de ervas nativas do Cerrado: capim-limão, flor de ipê e folha de pequizeiro.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.cerrado">Cerrado · Centro-Oeste</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="cha.4.name">Camomila &amp; Capim-Santo</h3>
+            <p class="menu-item__desc" data-i18n-card="cha.4.desc">Blend suave e aromático, ideal para acompanhar a sobremesa ou fechar a experiência com calma.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.mata">Mata Atlântica</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="menu-divider" aria-hidden="true"></div>
+
+      <!-- LANCHES & BOCADILLOS -->
+      <section class="menu-category reveal-up">
+        <div class="menu-category__header">
+          <div class="menu-category__accent menu-category__accent--terracota" aria-hidden="true"></div>
+          <div>
+            <span class="section-label" data-i18n-card="cat.lanche.label">Lanches &amp; Bocadillos</span>
+            <h2 class="menu-category__title" data-i18n-card="cat.lanche.title">Entre Horas</h2>
+            <p class="menu-category__desc" data-i18n-card="cat.lanche.desc">
+              Bocados refinados para os intervalos da tarde — petiscos, quitutes e doces que traduzem a hospitalidade brasileira em cada detalhe.
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-items menu-items--grid">
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="lanche.1.name">Pão de Queijo Artesanal</h3>
+            <p class="menu-item__desc" data-i18n-card="lanche.1.desc">Receita tradicional mineira com polvilho azedo e queijo meia-cura de Canastra. Servido quentinho, com doce de leite caseiro.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.mg">Minas Gerais</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="lanche.2.name">Tapioca Regional</h3>
+            <p class="menu-item__desc" data-i18n-card="lanche.2.desc">Tapioca crocante recheada com queijo coalho, carne de sol desfiada e baião de dois — um pedaço do Nordeste em Brasília.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.ne">Nordeste</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="lanche.3.name">Bolo de Açaí</h3>
+            <p class="menu-item__desc" data-i18n-card="lanche.3.desc">Bolo úmido com polpa de açaí nativo, calda de maracujá amazônico e granola de castanhas. Intensidade tropical na textura de sobremesa.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.amazonia2">Amazônia · Norte</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="lanche.4.name">Canjica com Coco Queimado</h3>
+            <p class="menu-item__desc" data-i18n-card="lanche.4.desc">Preparo lento de canjica branca com leite de coco artesanal, canela do Maranhão e raspas de coco queimado.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.nordeste2">Nordeste</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="menu-divider" aria-hidden="true"></div>
+
+      <!-- BEBIDAS -->
+      <section class="menu-category reveal-up">
+        <div class="menu-category__header">
+          <div class="menu-category__accent menu-category__accent--cobre" aria-hidden="true"></div>
+          <div>
+            <span class="section-label" data-i18n-card="cat.beb.label">Bebidas</span>
+            <h2 class="menu-category__title" data-i18n-card="cat.beb.title">Degustação Líquida</h2>
+            <p class="menu-category__desc" data-i18n-card="cat.beb.desc">
+              Sucos, nectares e drinques sem álcool elaborados com frutas e extratos dos biomas brasileiros. Bebidas que narram geografias.
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-items menu-items--grid">
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="beb.1.name">Suco de Caju do Nordeste</h3>
+            <p class="menu-item__desc" data-i18n-card="beb.1.desc">Caju fresco colhido do agreste nordestino, levemente gelado, com toque de sal e alecrim.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.ne2">Caatinga</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="beb.2.name">Limonada com Água de Coco</h3>
+            <p class="menu-item__desc" data-i18n-card="beb.2.desc">Limonada artesanal com limão-taiti, água de coco jovem e mel de abelhas nativas sem ferrão.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.litoral">Litoral</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="beb.3.name">Néctar de Buriti</h3>
+            <p class="menu-item__desc" data-i18n-card="beb.3.desc">Fruto nativo do Cerrado processado a frio, com alta concentração de betacaroteno e sabor suave e exótico.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.cerrado2">Cerrado</span>
+          </div>
+          <div class="menu-item menu-item--sm reveal-up">
+            <h3 class="menu-item__name" data-i18n-card="beb.4.name">Kombucha de Ervas do Cerrado</h3>
+            <p class="menu-item__desc" data-i18n-card="beb.4.desc">Fermentação artesanal com chá branco, capim-limão e flor de maracujá nativa. Levemente efervescente.</p>
+            <span class="menu-item__biome" data-i18n-card="tag.cerrado3">Cerrado · Brasília</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ─── CTA RESERVA ───────────────────────────── -->
+  <section class="menu-cta">
+    <div class="container">
+      <div class="menu-cta__inner reveal-up">
+        <div class="section-label light" data-i18n-card="cta.label">Viva a Experiência</div>
+        <h2 class="section-title light" data-i18n-card="cta.title">
+          Reserve sua<br><em>experiência</em>
+        </h2>
+        <p class="menu-cta__body" data-i18n-card="cta.body">
+          Cada sessão é única. Junte-se a até 35 convidados numa tarde de terça-feira e descubra o Brasil através dos seus sabores — num dos espaços mais icônicos de Brasília.
+        </p>
+        <div class="menu-cta__actions">
+          <a href="https://wa.me/556137719818" target="_blank" rel="noopener noreferrer" class="btn btn--light" data-cursor="link">
+            <span data-i18n-card="cta.whatsapp">Reservar via WhatsApp</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="mailto:casadecha@df.senac.br" class="btn btn--ghost-light" data-cursor="link">
+            <span data-i18n-card="cta.email">casadecha@df.senac.br</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────── -->
+  <footer id="footer" class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <span class="footer__logo">Casa de Chá</span>
+          <p data-i18n="footer.desc">Uma empresa pedagógica Senac-DF.<br>Gastronomia, design e memória na Praça dos Três Poderes.</p>
+        </div>
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.explorar">Explorar</span>
+            <ul>
+              <li><a href="index.html#arquitetura" data-cursor="link" data-i18n="nav.arquitetura">Arquitetura</a></li>
+              <li><a href="index.html#gastronomia" data-cursor="link" data-i18n="nav.gastronomia">Gastronomia</a></li>
+              <li><a href="index.html#design" data-cursor="link" data-i18n="nav.design">Design</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.visita">Visita</span>
+            <ul>
+              <li><a href="index.html#visitar" data-cursor="link" data-i18n="footer.nav.como">Como Visitar</a></li>
+              <li><a href="index.html#reservas" data-cursor="link" data-i18n="footer.nav.eventos">Eventos</a></li>
+              <li><a href="https://instagram.com/casadechasenacdf" target="_blank" rel="noopener noreferrer" data-cursor="link">Instagram</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <span data-i18n="footer.nav.contato">Contato</span>
+            <ul>
+              <li><a href="https://wa.me/556137719818" target="_blank" rel="noopener noreferrer" data-cursor="link">(61) 3771-9818</a></li>
+              <li><a href="mailto:casadecha@df.senac.br" data-cursor="link">casadecha@df.senac.br</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <p data-i18n="footer.bottom1">© 2024 Casa de Chá — Senac-DF · Praça dos Três Poderes, Brasília</p>
+        <p data-i18n="footer.bottom2">Patrimônio arquitetônico tombado pelo IPHAN</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── AI AGENT ────────────────────────────────── -->
+  <div id="aiAgent" class="agent" aria-live="polite">
+    <button class="agent__toggle" id="agentToggle" aria-label="Abrir assistente virtual" aria-expanded="false">
+      <svg class="agent__toggle-icon agent__toggle-icon--chat" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2C6.03 2 2 5.81 2 10.5c0 2.1.8 4 2.1 5.5L3 20l4.3-1.3C8.4 19.5 9.68 19.8 11 19.8c4.97 0 9-3.81 9-8.5S15.97 2 11 2z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="11" cy="10.5" r="1" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1" fill="currentColor"/></svg>
+      <svg class="agent__toggle-icon agent__toggle-icon--close" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M14 4L4 14M4 4l10 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="agent__toggle-label" data-i18n="agent.label">Assistente</span>
+    </button>
+    <div class="agent__panel" id="agentPanel" role="dialog" aria-label="Assistente virtual" hidden>
+      <div class="agent__header">
+        <div class="agent__header-info">
+          <span class="agent__dot" aria-hidden="true"></span>
+          <div>
+            <strong data-i18n="agent.name">Assistente Virtual</strong>
+            <span data-i18n="agent.status">Casa de Chá · Disponível</span>
+          </div>
+        </div>
+        <button class="agent__close" id="agentClose" aria-label="Fechar assistente">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="agent__messages" id="agentMessages" data-lenis-prevent>
+        <div class="agent__message agent__message--bot">
+          <p data-i18n="agent.greeting1">Olá. Sou o assistente virtual da Casa de Chá.</p>
+          <p data-i18n="agent.greeting2">Posso ajudá-lo com informações sobre horários, reservas, cardápio ou arquitetura.</p>
+        </div>
+        <div class="agent__suggestions" id="agentSuggestions">
+          <button class="agent__suggestion" data-query="horário de funcionamento" data-i18n="chip.horarios">Horários</button>
+          <button class="agent__suggestion" data-query="reserva evento" data-i18n="chip.reservas">Reservas</button>
+          <button class="agent__suggestion" data-query="cardápio gastronomia" data-i18n="chip.cardapio">Cardápio</button>
+          <button class="agent__suggestion" data-query="arquitetura niemeyer" data-i18n="chip.arquitetura">Arquitetura</button>
+        </div>
+      </div>
+      <div class="agent__input-wrap">
+        <input type="text" id="agentInput" class="agent__input" placeholder="Faça uma pergunta…" data-i18n="agent.placeholder" autocomplete="off" aria-label="Mensagem" />
+        <button class="agent__send" id="agentSend" aria-label="Enviar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8H2M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

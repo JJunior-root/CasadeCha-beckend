@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Conta — Casa de Chá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    #mapa{height:420px;border-radius:14px;overflow:hidden;border:1px solid var(--areia);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+    .loc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin:.8rem 0}
+    .loc-stat{background:var(--creme);border:1px solid var(--areia);border-radius:12px;padding:.7rem .9rem;text-align:center}
+    .loc-stat strong{display:block;font-family:var(--ff-display);font-size:1.3rem;color:var(--dourado);line-height:1}
+    .loc-stat span{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+    .horarios{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .9rem;font-size:.85rem;margin-top:.4rem}
+    .horarios div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--areia);padding:.25rem 0}
+    .pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:.4rem;animation:pulse 1.6s ease-in-out infinite}
+    .pulse-dot.closed{background:#ef4444;animation:none}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+    @media (max-width:640px){#mapa{height:320px}}
+  </style>
+  <script>(function(){var t=localStorage.getItem('cdc-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}());</script>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">Casa de Chá<small>Minha Conta</small></div>
+      <span class="sidebar__role">Cliente</span>
+      <nav class="nav">
+        <button class="nav__item active" data-view="cardapio"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cardápio</button>
+        <button class="nav__item" data-view="pedidos"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2h6l1 4H8z"/><path d="M5 6h14l-1.5 14a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z"/></svg>Meus pedidos</button>
+        <button class="nav__item" data-view="reservas"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Reservar mesa</button>
+        <button class="nav__item" data-view="localizacao"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>Localização</button>
+        <button class="nav__item" data-view="perfil"><svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Perfil</button>
+      </nav>
+      <div class="sidebar__user">
+        <div class="avatar" id="userAvatar">U</div>
+        <div class="sidebar__user-info"><strong id="userName"></strong><small id="userEmail"></small></div>
+        <button class="logout" id="logoutBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="row" style="gap:.8rem">
+          <button class="menu-toggle" id="menuToggle">≡</button>
+          <div><h1 id="pageTitle">Cardápio</h1><div class="sub" id="pageSub">Selecione seus itens favoritos</div></div>
+        </div>
+        <div class="topbar__actions">
+          <span class="badge badge-gold" id="cartBadge">🛒 0 itens</span>
+        </div>
+      </div>
+      <section id="view"></section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal__panel">
+      <h2 id="modalTitle"></h2>
+      <p class="muted" id="modalSub"></p>
+      <div id="modalBody"></div>
+      <div class="modal__actions">
+        <button class="btn btn-outline" id="modalCancel">Cancelar</button>
+        <button class="btn btn-dark" id="modalSave">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="localizacao-api.js"></script>
+  <script src="db.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const user = CDC.requireRole('usuario');
+    if (!user) throw new Error('redirect');
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userEmail').textContent = user.email;
+    document.getElementById('userAvatar').textContent = user.name[0];
+    document.getElementById('logoutBtn').onclick = () => CDC.logout();
+    const _sb = document.getElementById('sidebar'), _ov = document.getElementById('sidebarOverlay');
+    const toggleSidebar = (force) => { const o = force !== undefined ? force : !_sb.classList.contains('open'); _sb.classList.toggle('open', o); _ov.classList.toggle('show', o); };
+    document.getElementById('menuToggle').onclick = () => toggleSidebar();
+    _ov.onclick = () => toggleSidebar(false);
+
+    CDC.ready.then(function() {
+    let data = CDC.getData();
+    let cart = data.carrinho || [];
+    const view = document.getElementById('view');
+    let currentView = 'cardapio';
+    let activeCat = 'Todos';
+    const titles = {
+      cardapio:['Cardápio','Selecione seus itens favoritos'],
+      pedidos:['Meus pedidos','Histórico de consumo'],
+      reservas:['Reservar mesa','Garanta sua experiência'],
+      localizacao:['Localização','Onde nos encontrar em Brasília'],
+      perfil:['Meu perfil','Dados pessoais e preferências']
+    };
+
+    document.querySelectorAll('.nav__item').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.nav__item').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      currentView = b.dataset.view;
+      document.getElementById('pageTitle').textContent = titles[currentView][0];
+      document.getElementById('pageSub').textContent = titles[currentView][1];
+      toggleSidebar(false);
+      render();
+    });
+
+    function updateBadge() {
+      const n = cart.reduce((s,i)=>s+i.qtd,0);
+      document.getElementById('cartBadge').textContent = `🛒 ${n} ${n===1?'item':'itens'}`;
+    }
+
+    function render() { ({cardapio:renderMenu,pedidos:renderHist,reservas:renderRes,localizacao:renderLocal,perfil:renderPerfil})[currentView](); updateBadge(); }
+
+    /* CARDÁPIO */
+    function renderMenu() {
+      const cats = ['Todos', ...new Set(data.cardapio.map(c=>c.categoria))];
+      const items = data.cardapio.filter(i => i.ativo && (activeCat==='Todos' || i.categoria===activeCat));
+      view.innerHTML = `
+        <div class="menu-tabs">${cats.map(c=>`<button class="menu-tab ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+        <div class="grid grid-2-1">
+          <div class="grid grid-2">${items.map(i=>`
+            <div class="card menu-item">
+              <div class="menu-item__img" style="background-image:url('${i.img}')"></div>
+              <div class="menu-item__body">
+                <div class="menu-item__title">${i.nome}</div>
+                <div class="menu-item__desc">${i.descricao}</div>
+                <div class="menu-item__foot">
+                  <span class="menu-item__price">R$ ${i.preco.toFixed(2)}</span>
+                  <button class="add-btn" data-add="${i.id}" title="Adicionar">+</button>
+                </div>
+              </div>
+            </div>`).join('')}
+          </div>
+          <div class="card cart">
+            <h3 class="section-title">Seu pedido</h3>
+            <div id="cartList"></div>
+          </div>
+        </div>`;
+      view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
+      view.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const it = data.cardapio.find(x=>x.id==b.dataset.add);
+        const ex = cart.find(x=>x.id===it.id);
+        if (ex) ex.qtd++; else cart.push({id:it.id,nome:it.nome,preco:it.preco,qtd:1});
+        saveCart(); CDC.toast(it.nome + ' adicionado'); renderCart();
+      });
+      renderCart();
+    }
+    function saveCart(){ data.carrinho = cart; CDC.setData(data); updateBadge(); }
+    function renderCart() {
+      const el = document.getElementById('cartList');
+      if (!el) return;
+      if (!cart.length) { el.innerHTML = '<div class="cart__empty">Seu carrinho está vazio</div>'; return; }
+      const total = cart.reduce((s,i)=>s+i.preco*i.qtd,0);
+      el.innerHTML = `
+        <div class="cart__list">${cart.map((i,idx)=>`
+          <div class="cart__item">
+            <span class="cart__name">${i.nome}</span>
+            <div class="qty"><button data-dec="${idx}">−</button><span>${i.qtd}</span><button data-inc="${idx}">+</button></div>
+            <strong>R$ ${(i.preco*i.qtd).toFixed(2)}</strong>
+          </div>`).join('')}</div>
+        <div class="cart__total"><span>Total</span><span>R$ ${total.toFixed(2)}</span></div>
+        <button class="btn btn-gold" id="confirm" style="width:100%">Finalizar pedido</button>
+        <button class="btn btn-outline btn-sm" id="clear" style="width:100%;margin-top:.5rem">Limpar carrinho</button>`;
+      el.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[b.dataset.inc].qtd++;saveCart();renderCart();});
+      el.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dec;cart[i].qtd--;if(cart[i].qtd<1)cart.splice(i,1);saveCart();renderCart();});
+      document.getElementById('clear').onclick=()=>{cart=[];saveCart();renderCart();CDC.toast('Carrinho limpo','error');};
+      document.getElementById('confirm').onclick=()=>{
+        const id = 'P-' + (2500 + data.meusPedidos.length);
+        data.meusPedidos.unshift({id,data:new Date().toISOString().slice(0,10),total,status:'preparo',itens:cart.length});
+        cart=[]; saveCart();
+        CDC.setData(data);
+        CDC.toast('Pedido confirmado! Acompanhe em "Meus pedidos"');
+        renderCart();
+      };
+    }
+
+    /* HISTÓRICO */
+    function renderHist() {
+      view.innerHTML = `<div class="card"><table class="table">
+        <thead><tr><th>Pedido</th><th>Data</th><th>Itens</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>${data.meusPedidos.map(p=>`
+          <tr>
+            <td><strong>${p.id}</strong></td>
+            <td>${new Date(p.data).toLocaleDateString('pt-BR')}</td>
+            <td>${p.itens} ${p.itens===1?'item':'itens'}</td>
+            <td><strong>R$ ${p.total.toFixed(2)}</strong></td>
+            <td>${p.status==='entregue'?'<span class="badge badge-green">Entregue</span>':'<span class="badge badge-blue">Em preparo</span>'}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="empty"><h3>Nenhum pedido ainda</h3><p>Faça seu primeiro pedido no cardápio</p></td></tr>'}</tbody>
+      </table></div>`;
+    }
+
+    /* RESERVAS */
+    function renderRes() {
+      const minhasRes = data.reservas.filter(r => r.cliente === user.name);
+      view.innerHTML = `
+        <div class="grid grid-2-1">
+          <div class="card">
+            <h3 class="section-title">Nova reserva</h3>
+            <div class="field"><label>Data</label><input type="date" id="r_data" min="${new Date().toISOString().slice(0,10)}"/></div>
+            <div class="field"><label>Hora</label><select id="r_hora">${['14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map(h=>`<option>${h}</option>`).join('')}</select></div>
+            <div class="field"><label>Pessoas</label><select id="r_pess">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n} ${n===1?'pessoa':'pessoas'}</option>`).join('')}</select></div>
+            <div class="field"><label>Observações</label><textarea id="r_obs" placeholder="Aniversário, restrições alimentares…"></textarea></div>
+            <button class="btn btn-dark" id="reservar" style="width:100%">Solicitar reserva</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Minhas reservas</h3>
+            ${minhasRes.length ? minhasRes.map(r=>`
+              <div style="padding:.9rem 0;border-bottom:1px solid var(--areia)">
+                <div style="display:flex;justify-content:space-between"><strong>${new Date(r.data).toLocaleDateString('pt-BR')}</strong>${r.status==='confirmada'?'<span class="badge badge-green">Confirmada</span>':'<span class="badge badge-gold">Pendente</span>'}</div>
+                <div class="muted" style="font-size:.85rem;margin-top:.2rem">${r.hora} · ${r.pessoas} pessoas</div>
+              </div>`).join('') : '<p class="muted" style="text-align:center;padding:2rem 0;font-size:.85rem">Sem reservas ainda</p>'}
+          </div>
+        </div>`;
+      document.getElementById('r_data').valueAsDate = new Date();
+      document.getElementById('reservar').onclick = () => {
+        const d = document.getElementById('r_data').value;
+        if (!d) { CDC.toast('Selecione uma data','error'); return; }
+        data.reservas.push({
+          id: Date.now(), cliente: user.name, data: d,
+          hora: document.getElementById('r_hora').value,
+          pessoas: +document.getElementById('r_pess').value,
+          status: 'pendente'
+        });
+        CDC.setData(data); CDC.toast('Reserva solicitada! Aguarde confirmação'); render();
+      };
+    }
+
+    /* LOCALIZAÇÃO */
+    let _mapa = null, _camadaRota = null, _marcadorUser = null;
+    async function renderLocal() {
+      const { data: casa } = await CdCLocalAPI.getLocalizacao();
+      const aberto = await CdCLocalAPI.estaAberto();
+      const diasLabel = {seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta',sab:'Sábado',dom:'Domingo'};
+      view.innerHTML = `
+        <div class="grid grid-2-1">
+          <div class="card" style="padding:0;overflow:hidden">
+            <div id="mapa"></div>
+            <div style="padding:1rem 1.2rem;display:flex;gap:.5rem;flex-wrap:wrap">
+              <button class="btn btn-dark" id="btnMinhaLoc">📍 Usar minha localização</button>
+              <button class="btn btn-outline" id="btnRota" disabled>🚗 Calcular rota</button>
+              <a class="btn btn-outline" target="_blank" rel="noopener"
+                 href="https://www.google.com/maps/dir/?api=1&destination=${casa.coords.lat},${casa.coords.lng}">
+                 🧭 Abrir no Google Maps</a>
+            </div>
+            <div id="rotaInfo" class="muted" style="padding:0 1.2rem 1rem;font-size:.85rem"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-title">${casa.nome}</h3>
+            <p style="margin:.2rem 0 .6rem"><span class="pulse-dot ${aberto.aberto?'':'closed'}"></span>
+              <strong>${aberto.aberto?'Aberto agora':'Fechado'}</strong>
+              <span class="muted"> · ${aberto.horario}</span>
+            </p>
+            <div class="loc-stats">
+              <div class="loc-stat"><strong id="kmLinha">—</strong><span>Linha reta</span></div>
+              <div class="loc-stat"><strong id="kmRota">—</strong><span>Rota carro</span></div>
+              <div class="loc-stat"><strong id="minRota">—</strong><span>Tempo est.</span></div>
+            </div>
+            <div style="font-size:.9rem;line-height:1.6;margin-top:.5rem">
+              <div>📌 <strong>${casa.endereco}</strong></div>
+              <div class="muted">CEP ${casa.cep}</div>
+              <div>📞 ${casa.telefone}</div>
+            </div>
+            <h4 style="margin:1rem 0 .3rem;font-family:var(--ff-display);font-weight:500">Horários</h4>
+            <div class="horarios">
+              ${Object.entries(casa.horario).map(([k,v])=>`<div><span class="muted">${diasLabel[k]}</span><span>${v}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+
+      // Inicializa mapa
+      const { lat, lng } = casa.coords;
+      if (_mapa) { _mapa.remove(); _mapa = null; }
+      _mapa = L.map('mapa', { scrollWheelZoom:false }).setView([lat, lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap', maxZoom: 19
+      }).addTo(_mapa);
+      L.marker([lat, lng]).addTo(_mapa)
+        .bindPopup(`<strong>${casa.nome}</strong><br>${casa.endereco}`).openPopup();
+
+      let userCoords = null;
+
+      document.getElementById('btnMinhaLoc').onclick = async () => {
+        CDC.toast('Solicitando sua localização…');
+        const r = await CdCLocalAPI.geolocalizarUsuario();
+        if (!r.ok) { CDC.toast(r.error, 'error'); return; }
+        userCoords = r.coords;
+        if (_marcadorUser) _mapa.removeLayer(_marcadorUser);
+        _marcadorUser = L.circleMarker([userCoords.lat, userCoords.lng], {
+          radius:8, color:'#1d4ed8', fillColor:'#3b82f6', fillOpacity:.8
+        }).addTo(_mapa).bindPopup('Você está aqui');
+        _mapa.fitBounds([[lat,lng],[userCoords.lat,userCoords.lng]], { padding:[40,40] });
+        const d = await CdCLocalAPI.calcularDistancia(userCoords);
+        document.getElementById('kmLinha').textContent = d.km + ' km';
+        document.getElementById('btnRota').disabled = false;
+        CDC.toast('Localização obtida ✓');
+      };
+
+      document.getElementById('btnRota').onclick = async () => {
+        if (!userCoords) return;
+        const info = document.getElementById('rotaInfo');
+        info.textContent = 'Calculando rota…';
+        const r = await CdCLocalAPI.calcularRota(userCoords);
+        if (!r.ok) { info.textContent = '⚠ ' + r.error; return; }
+        if (_camadaRota) _mapa.removeLayer(_camadaRota);
+        _camadaRota = L.geoJSON(r.geometry, { style:{ color:'#b8860b', weight:5, opacity:.85 } }).addTo(_mapa);
+        _mapa.fitBounds(_camadaRota.getBounds(), { padding:[40,40] });
+        document.getElementById('kmRota').textContent = r.distanciaKm + ' km';
+        document.getElementById('minRota').textContent = r.duracaoMin + ' min';
+        info.innerHTML = `Rota traçada: <strong>${r.distanciaKm} km</strong> · ~${r.duracaoMin} min de carro`;
+      };
+
+      // Corrige tamanho do mapa após render
+      setTimeout(() => _mapa && _mapa.invalidateSize(), 100);
+    }
+
+    /* PERFIL */
+    function renderPerfil() {
+      view.innerHTML = `
+        <div class="grid grid-2-1">
+          <div class="card">
+            <h3 class="section-title">Dados pessoais</h3>
+            <div class="field"><label>Nome</label><input id="p_nome" value="${user.name}"/></div>
+            <div class="field"><label>E-mail</label><input id="p_email" type="email" value="${user.email}" disabled/></div>
+            <div class="field"><label>Telefone</label><input id="p_tel" placeholder="(61) 99999-0000" value="${localStorage.getItem('cdc-tel')||''}"/></div>
+            <div class="field"><label>Preferências</label><textarea id="p_pref" placeholder="Sem lactose, vegetariano…">${localStorage.getItem('cdc-pref')||''}</textarea></div>
+            <button class="btn btn-dark" id="salvar">Salvar alterações</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Resumo</h3>
+            <div style="padding:1rem 0;text-align:center">
+              <div class="avatar" style="width:80px;height:80px;font-size:2rem;margin:0 auto 1rem">${user.name[0]}</div>
+              <div style="font-family:var(--ff-display);font-size:1.4rem">${user.name}</div>
+              <div class="muted" style="font-size:.85rem">${user.email}</div>
+            </div>
+            <div style="border-top:1px solid var(--areia);padding-top:1rem;margin-top:1rem">
+              <div style="display:flex;justify-content:space-between;padding:.4rem 0"><span class="muted">Pedidos</span><strong>${data.meusPedidos.length}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:.4rem 0"><span class="muted">Reservas</span><strong>${data.reservas.filter(r=>r.cliente===user.name).length}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:.4rem 0"><span class="muted">Total gasto</span><strong>R$ ${data.meusPedidos.reduce((s,p)=>s+p.total,0).toFixed(2)}</strong></div>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('salvar').onclick = () => {
+        localStorage.setItem('cdc-tel', document.getElementById('p_tel').value);
+        localStorage.setItem('cdc-pref', document.getElementById('p_pref').value);
+        CDC.toast('Perfil atualizado');
+      };
+    }
+
+    render();
+    }); // CDC.ready
+  </script>
+</body>
+</html>
